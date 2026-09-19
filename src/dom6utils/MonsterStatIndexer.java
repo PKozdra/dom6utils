@@ -25,6 +25,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -41,90 +42,165 @@ import dom6utils.CSVWriter.Delimiter;
 import dom6utils.CSVWriter.SSType;
 
 public class MonsterStatIndexer extends AbstractStatIndexer {
-	public static String[] unit_columns = {"id", "name", "wpn1", "wpn2", "wpn3", "wpn4", "wpn5", "wpn6", "wpn7", "armor1", "armor2", "armor3", "armor4", 
-			"rt", "reclimit", "basecost", "rcost", "size", "ressize", "hp", "prot", "mr", "mor", "str", "att", "def", "prec", "enc", 
-			"mapmove", "ap", "ambidextrous", "mounted", "mountmnr", "skilledrider", "reinvigoration", "leader", "undeadleader", "magicleader", "startage", "maxage", "hand", "bow", "head", 
+	public static String[] unit_columns = {"id", "name", "wpn1", "wpn2", "wpn3", "wpn4", "wpn5", "wpn6", "wpn7", "armor1", "armor2", "armor3", "armor4", "armor5", 
+			"rt", "reclimit", "gcost", "rcost", "size", "ressize", "hp", "prot", "mr", "mor", "str", "att", "def", "prec", "enc", 
+			"mapmove", "ap", "ambidextrous", "mounted", "mountmnr", "mountgoldcost", "skilledrider", "reinvigoration", "leader", "leaderbonus", "undeadleader", "magicleader", "startage", "maxage", "hand", "bow", "head", 
 			"body", "foot", "misc", "crownonly", "pathcost", "startdom", "bonusspells", "F", "A", "W", "E", "S", "D", "N", "G", "B", "H", "rand1", "nbr1", "link1", "mask1", "rand2", 
-			"nbr2", "link2", "mask2", "rand3", "nbr3", "link3", "mask3", "rand4", "nbr4", "link4", "mask4", "holy", "inquisitor", "mind", "inanimate", 
+			"nbr2", "link2", "mask2", "rand3", "nbr3", "link3", "mask3", "rand4", "nbr4", "link4", "mask4", "holy", "inquisitor", "inanimate", 
 			"undead", "demon", "magicbeing", "stonebeing", "animal", "coldblood", "female", "forestsurvival", "mountainsurvival", "wastesurvival", 
-			"swampsurvival", "cavesurvival", "aquatic", "amphibian", "pooramphibian", "float", "flying", "stormimmune", "teleport", "immobile", 
+			"swampsurvival", "aquatic", "amphibian", "pooramphibian", "float", "flying", "stormimmune", "teleport", "blink", "immobile", 
 			"noriverpass", "sailingshipsize", "sailingmaxunitsize", "stealthy", "illusion", "spy", "assassin", "patience", "seduce", "succubus", 
-			"corrupt", "heal", "immortal", "domimmortal", "reinc", "noheal", "neednoteat", "homesick", "undisciplined", "formationfighter", "slave", "standard", 
-			"inspirational", "taskmaster", "beastmaster", "bodyguard", "waterbreathing", "iceprot", "invulnerable", "slashres", "bluntres", "pierceres", 
+			"corruptor", "heal", "immortal", "domimmortal", "noheal", "neednoteat", "homesick", "undisciplined", "formationfighter", "slave", "standard", 
+			"inspirational", "taskmaster", "beastmaster", "bodyguard", "giftofwater", "iceprot", "invulnerable", "slashres", "bluntres", "pierceres", 
 			"shockres", "fireres", "coldres", "poisonres", "acidres", "voidsanity", "darkvision", "blind", "animalawe", "awe", "haltheretic", "fear", "berserk", "cold", 
 			"heat", "fireshield", "banefireshield", "damagerev", "poisoncloud", "diseasecloud", "slimer", "mindslime", "reform", "regeneration", 
 			"reanimator", "poisonarmor", "petrify", "eyeloss", "ethereal", "ethtrue", "deathcurse", "trample", "trampswallow", "stormpower", "firepower", 
 			"coldpower", "darkpower", "chaospower", "magicpower", "winterpower", "springpower", "summerpower", "fallpower", "forgebonus", "fixforgebonus", 
-			"mastersmith", "resources", "autohealer", "autodishealer", "alch", "nobadevents", "event", "insane", "shatteredsoul", "leper", "taxcollector", 
-			"gem", "gemprod", "chaosrec", "pillagebonus", "patrolbonus", "castledef", "siegebonus", "incprovdef", "supplybonus", "incunrest", "popkill", 
-			"researchbonus", "drainimmune", "inspiringres", "douse", "adeptsacr", "crossbreeder", "makepearls", "pathboost", "allrange", "voidsum", 
+			"mastersmith", "resources", "autohealer", "autodishealer", "nobadevents", "insane", "shatteredsoul", "leper", "taxcollector", 
+			"gemprod", "chaosrec", "pillagebonus", "patrolbonus", "castledef", "siegebonus", "incprovdef", "supplybonus", "incunrest", "popkill", 
+			"researchbonus", "drainimmune", "inspiringres", "douse", "adeptsacr", "crossbreeder", "makepearls", "voidsum", 
 			"heretic", "elegist", "shapechange", "firstshape", "secondshape", "secondtmpshape", "landshape", "watershape", "forestshape", "plainshape", "xpshape",
-			"unique", "fixedname", "special", "nametype", "summon", "n_summon", "batstartsum1", 
-			"batstartsum2", "domsummon", "domsummon2", "domsummon20", "raredomsummon", "bloodvengeance", "bringeroffortune", "realm1", "realm2", "realm3", "batstartsum3", "batstartsum4", 
+			"unique", "fixedname", "nametype", "makemonsters1", "n_summon", "batstartsum1", 
+			"batstartsum2", "domsummon", "domsummon2", "domsummon20", "raredomsummon", "bloodvengeance", "bringeroffortune", "homerealm1", "homerealm2", "homerealm3", "batstartsum3", "batstartsum4", 
 			"batstartsum5", "batstartsum1d6", "batstartsum2d6", "batstartsum3d6", "batstartsum4d6", "batstartsum5d6", "batstartsum6d6", "turmoilsummon", 
 			"coldsummon", "scalewalls", "deathfire", "uwregen", "shrinkhp", "growhp", "transformation", "startingaff", 
 			"fixedresearch", "divineins", "lamialord", "preanimator", "dreanimator", "mummify", "onebattlespell", "fireattuned", "airattuned", 
 			"waterattuned", "earthattuned", "astralattuned", "deathattuned", "natureattuned", "bloodattuned", "magicboostF", "magicboostA", "magicboostW", 
 			"magicboostE", "magicboostS", "magicboostD", "magicboostN", "magicboostALL", "eyes", "heatrec", "coldrec", "spreadchaos", "spreaddeath", 
 			"corpseeater", "poisonskin", "bug", "uwbug", "spreadorder", "spreadgrowth", "startitem", "spreaddom", "battlesum5", "acidshield", 
-			"drake", "prophetshape", "horror", "enchrebate50p", "latehero", "sailsize", "uwdamage", "landdamage", "rpcost", "buffer", 
+			"drake", "prophetshape", "horror", "enchrebate50p", "latehero", "sailsize", "uwdamage", "landdamage", "rpcost", 
 			"rand5", "nbr5", "link5", "mask5", "rand6", "nbr6", "link6", "mask6", 
 			"mummification", "diseaseres", "raiseonkill", "raiseshape", "sendlesserhorrormult", "xploss", "theftofthesunawe", "incorporate", "hpoverslow", "blessbers",
 			"dragonlord", "curseattacker", "uwheat", "slothresearch", "horrordeserter", "mindvessel", "elementrange", "sorceryrange", "older",
 			"disbelieve", "firerange", "astralrange", "landreinvigoration", "naturerange", "beartattoo", "horsetattoo", "reincarnation", "wolftattoo", "boartattoo",
-			"sleepaura", "snaketattoo", "appetite", "astralfetters", "foreignmagicboost", "templetrainer", "infernoret", "kokytosret", "addrandomage", "unsurr",
-			"combatcaster", "homeshape", "speciallook", "aisinglerec", "nowish", "bugreform", "mason", "onisummon", "sunawe", "spiritsight", "ownblood",
+			"sleepaura", "snaketattoo", "appetite", "astralfetters", "foreignmagicboost", "templetrainer", "infernoret", "kokytosret", "addrandomage", "mageagepct", "unsurr",
+			"combatcaster", "homeshape", "speciallook", "aisinglerec", "nowish", "bugreform", "mason", "onisummon", "sunawe", "spiritsight", "tmpbloodslaves",
 			"invisible", "startaff", "ivylord", "spellsinger", "magicstudy", "triplegod", "triplegodmag", "unify", "triple3mon",
 			"yearturn", "fortkill", "thronekill", "digest", "indepmove", "unteleportable", "reanimpriest", "stunimmunity",
 			"entangle", "alchemy", "woundfend", "singlebattle", "falsearmy",
-			"summon5", "ainorec", "researchwithoutmagic", "slaver", "autocompete", "deathparalyze", "adventurers", "cleanshape", "reqlab",
-			"reqtemple", "horrormarked", "changetargetgenderforseductionandseductionimmune", "overcharged", "guardianspiritmodifier", "isashah", "iceforging",
-			"isayazad", "isadaeva", "blessfly", "plant", "clockworklord", "commaster", "comslave", "minsizeleader", "snowmove", "swimming", "stupid",
+			"summon5", "ainorec", "magicimmune", "slaver", "autocompete", "deathparalyze", "adventurers", "cleanshape", "reqlab",
+			"reqtemple", "horrormarked", "beauty", "overcharged", "guardspiritbonus", "userestricteditem", "iceforging",
+			"isayazad", "isadaeva", "blessfly", "plant", "clockworklord", "commaster", "comslave", "minsizeleader", "snow", "swimming", "stupid",
 			"skirmisher", "ironvul", "heathensummon", "unseen", "powerofdeath", "reformtime","immortalrespawn", "nomovepen", "wolf", "dungeon", 
 			"graphicsize", "twiceborn", "aboleth", "tmpastralgems", "localsun", "tmpfiregems", "defiler", "mountedbeserk", "lanceok", "startheroab", "minprison", 
-			"uwfireshield", "saltvul", "landenc", "plaguedoctor", "curseluckshield", "pathboostuw", "pathboostland", "noarmormapmovepenalty", "farthronekill", 
+			"uwfireshield", "saltvul", "landenc", "plaguedoctor", "curseluckshield", "pathboostuw", "pathboostland", "farthronekill", 
 			"hpoverflow", "indepstay", "polyimmune", "horrormark", "deathdisease", "allret", "percentpathreduction", "aciddigest", "beckon", "slaverbonus", "carcasscollector", 
 			"mindcollar", "labpromotion", "mountainrec", "indepspells", "enchrebate50", "summon1", "randomspell", "deathpower", "deathrec", "norange", "insanify", "reanimator", 
 			"defector", "nohof", "batstartsum1d3", "enchrebate10", "undying", "moralebonus", "uncurableaffliction", "autoblessed", "wintersummon1d3", "stygianguide", "almostundead", 
-			"truesight", "smartmount", "mobilearcher", "reformingflesh", "fearoftheflood", "spiritform", "chorusslave", "chorusmaster", "tightrein", "corpsestitcher", 
-			"reconstruction", "nofriders", "coridermnr", "holycost", "animatemnr", "lich", "glamourman", "erastartageincrease", "moreorder", "moregrowth", "moreprod",
-			"moreheat",	"moreluck", "moremagic", "nofmounts", "divinebeing", "falsedamagerecovery", "uwpathboost", "nofalldmg", "randomitems", "fireempower", 
-			"airempower", "waterempower", "earthempower", "popspy", "capitalhome", "deathslimeexpl", "deathpoisonexpl", "deathshockexpl", "drawsize", "clumsy", "petrificationimmune", 
-			"regainmount", "nobarding", "scarsouls", "spikebarbs", "pretenderstartsite", "mountiscom", "nothrowoff", "offscriptresearch", "bird", "decayres", 
-			"unmountedspr", "cubmother", "exhaustion", "glamour", "deadhp", "maxdeadhp", "verystupid", "deathdiseaseexpl", "end"}; 
+			"truesight", "smartmount", "mobilearcher", "undregen", "fearofflood", "spiritform", "chorusslave", "chorusmaster", "undisleader", "autocorpsehealer", 
+			"reconst", "nofriders", "coridermnr", "holycost", "animated", "lich", "glamourmanip", "erastartageincrease", "moreorder", "moregrowth", "moreprod",
+			"moreheat",	"moreluck", "moremagic", "nofmounts", "divinebeing", "falseregen", "uwpathboost", "nofalldmg", "randomitems", "fireelementals", 
+			"airelementals", "waterelementals", "earthelementals", "popspy", "capitalhome", "deathslime", "deathpoison", "deathshock", "drawsize", "clumsy", "petrificationimmune", 
+			"regainmount", "nobarding", "extralives", "spikes", "godsite", "mountiscom", "nothrowoff", "offscriptresearch", "bird", "decayres", 
+			"unmountedspr", "cubmother", "exhaustion", "glamour", "deadhp", "maxdeadhp", "verystupid", 
+			"bravemount", "praise", "growthpower", "sleepres", "assencloc", "addupkeep", "deathgrab", "noremount", "noweapon", "labxpshape",
+			"icenatprot", "grandcom", "tolerateund", "faysummon", "3castbattlespell", "forcess", "command", "extramonthlysummon", "slowreturn", "doompoison", "wastingsickness", "closeformation", "openformation", "deployahead", "altformlink", "miningbonus", "barbarianwander", "indepsfollow", "glowing", "abilityatlevel2", "extrapathma", "extrapathla", "lurecommander", "dwarfsummonpool", "regainsrider", "danceweapon", "dancenratt", "dancenof", "elementalsummonpool", "undisciplinedunlessled", "aialwaysconsiders", "dreampreaching", "blockssquare", "faysummonpool", "leavesundeadbody", "carrionform", "nosoullesscorpse", 
+			"battlesum1d2", "makemonsters2", "makemonsters3", "makemonsters5", "glamourattuned", "buguwshape", "bugswarmshape", "battlesumwarm", "battlesum4", "springimmortal", "dancespr", "dancesize", 
+			"blind_2", "startdom_2", "startaff_2", "older_2", "maxage_2", "nametype_2", "batstartsum1_2", "batstartsum1d6_2", "batstartsum2d6_2", "domsummon2_2", "domsummon20_2", "turmoilsummon_2", "nametype50", "randomstartitem", "sortcostbias", "sceneryplacement", "woundedshape", "scenerynoscale", "sightvengeance", "scenerykind", "rebirthasself", "countsasfemale", "templetrainerterrain", "feeblemindprovince", "morphaffliction", "deathguard3d4", "deathguard4d4", "alwaysrepelled", "bodytype", "end"}; 
 			
 			
 	private static String values[][] = {{"heal", "mounted", "animal", "amphibian", "wastesurvival", "undead", "coldres15", "heat", "neednoteat", "fireres15", "poisonres15", "aquatic", "flying", "trample", "immobile", "immortal" },
-										{"cold", "forestsurvival", "shockres15", "swampsurvival", "demon", "holy", "mountainsurvival", "glamour", "noheal", "ethereal", "pooramphibian", "stealthy40", "misc2", "coldblood", "inanimate", "female" },
-										{"bluntres", "slashres", "pierceres", "slow_to_recruit", "float", "stormimmune", "teleport", "snowmove", "swimming", "domimmortal", "", "", "spiritform", "", "", "" },
+										{"cold", "forestsurvival", "shockres15", "swampsurvival", "demon", "holy", "mountainsurvival", "glamour", "noheal", "ethereal", "pooramphibian", "stealthy40", "noitem", "coldblood", "inanimate", "female" },
+										{"bluntres", "slashres", "pierceres", "slowrec", "float", "stormimmune", "blink", "snow", "swimming", "domimmortal", "", "illusion", "spiritform", "", "", "" },
 										{"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "" },
 										{"magicbeing", "", "requndeadleadership", "poormagicleader", "okmagicleader", "goodmagicleader", "expertmagicleader", "superiormagicleader", "poorundeadleader", "okundeadleader", "goodundeadleader", "expertundeadleader", "superiorundeadleader", "", "", "" },
 										{"", "", "", "", "stupid", "spiritsightinate", "verystupid", "", "noleader", "poorleader", "goodleader", "expertleader", "superiorleader", "", "", "" },
 										{"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "" }};
 	
+	private static String[][] BODY_TYPES = {
+			{"1793", "humanoid"},
+			{"19715", "quadruped"},
+			{"21765", "lizard"},
+			{"19975", "naga"},
+			{"21512", "snake"},
+			{"11530", "bird"},
+			{"1548", "djinn"},
+			{"781", "troglodyte"},
+			{"14", "miscshape"}
+	};
+
 	private static String[][] KNOWN_MONSTER_ATTRS = {
+			{"7E00", "eyeloss"},
+			{"3502", "startitem"},
+			{"8F01", "battlesum5"},
+			{"5101", "reform"},
+			{"9300", "extramonthlysummon"},
+			{"9900", "slowreturn"},
+			{"B900", "doompoison"},
+			{"4501", "wastingsickness"},
+			{"6601", "closeformation"},
+			{"6701", "openformation"},
+			{"6801", "deployahead"},
+			{"8801", "altformlink"},
+			{"9801", "miningbonus"},
+			{"7802", "barbarianwander"},
+			{"7902", "indepsfollow"},
+			{"8F02", "glowing"},
+			{"9702", "abilityatlevel2"},
+			{"A202", "extrapathma"},
+			{"A302", "extrapathla"},
+			{"A702", "lurecommander"},
+			{"B802", "dwarfsummonpool"},
+			{"0204", "regainsrider"},
+			{"1004", "danceweapon"},
+			{"1104", "dancenratt"},
+			{"1204", "dancespr"},
+			{"1304", "dancenof"},
+			{"1404", "dancesize"},
+			{"2504", "elementalsummonpool"},
+			{"3204", "undisciplinedunlessled"},
+			{"4F04", "aialwaysconsiders"},
+			{"5704", "dreampreaching"},
+			{"5F04", "blockssquare"},
+			{"6504", "faysummonpool"},
+			{"6704", "leavesundeadbody"},
+			{"8004", "carrionform"},
+			{"8C04", "nosoullesscorpse"},
+		{"0004", "bravemount"},
+		{"1A01", "praise"},
+		{"2701", "growthpower"},
+		{"4004", "sleepres"},
+		{"4704", "assencloc"},
+		{"4A04", "transformation"},
+		{"4D02", "addupkeep"},
+		{"4E04", "ainorec"},
+		{"5204", "commaster"},
+		{"5A04", "deathgrab"},
+		{"6404", "noremount"},
+		{"7004", "noweapon"},
+		{"7A04", "labxpshape"},
+		{"8504", "icenatprot"},
+		{"8804", "grandcom"},
+		{"8E04", "tolerateund"},
+		{"8F00", "summon5"},
+		{"8F04", "faysummon"},
+		{"9004", "3castbattlespell"},
+		{"9104", "forcess"},
+		{"9D00", "command"},
+		{"C601", "inspiringres"},
+		{"C701", "taxcollector"},
+		{"FD03", "mountgoldcost"},
 		{"F703", "mountmnr"},
 		{"4904", "skilledrider"},
 		{"F303", "truesight"},
 		{"FC03", "smartmount"},
 		{"2004", "mobilearcher"},
-		{"2C04", "reformingflesh"},
-		{"0904", "fearoftheflood"},
+		{"2C04", "undregen"},
+		{"0904", "fearofflood"},
 		{"5504", "chorusslave"},
 		{"5604", "chorusmaster"},
 		{"2804", "damagerev"},
-		{"3004", "tightrein"},
-		{"AA02", "templetrainer"},
+		{"3004", "undisleader"},
 		{"3402", "templetrainer"},
-		{"6B04", "corpsestitcher"},
-		{"2D04", "reconstruction"},
+		{"6B04", "autocorpsehealer"},
+		{"2D04", "reconst"},
 		{"FB03", "nofriders"},
 		{"FA03", "coridermnr"},
 		{"0704", "holycost"},
-		{"7204", "animatemnr"},
+		{"7204", "animated"},
 		{"6C04", "lich"},
-		{"0F04", "illusion"},
-		{"0E04", "glamourman"},
+		{"0F04", "alwaysrepelled"},
+		{"0E04", "glamourmanip"},
 		{"3104", "cubmother"},
 		{"7F04", "exhaustion"},
 		
@@ -138,28 +214,28 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"F203", "moremagic"},
 		{"F803", "nofmounts"},
 		{"6A04", "divinebeing"},
-		{"6004", "falsedamagerecovery"},
+		{"6004", "falseregen"},
 		{"3D00", "uwpathboost"},
 		{"3D04", "nofalldmg"},
 		{"1E04", "randomitems"},
-		{"3804", "fireempower"},
-		{"3904", "airempower"},
-		{"3A04", "waterempower"},
-		{"3B04", "earthempower"},
+		{"3804", "fireelementals"},
+		{"3904", "airelementals"},
+		{"3A04", "waterelementals"},
+		{"3B04", "earthelementals"},
 		{"D700", "popspy"},
 		{"3F01", "capitalhome"},
-		{"5904", "deathslimeexpl"},
-		{"3604", "deathpoisonexpl"},
-		{"5804", "deathshockexpl"},
-		{"2604", "deathdiseaseexpl"},
+		{"5904", "deathslime"},
+		{"3604", "deathpoison"},
+		{"5804", "deathshock"},
+		{"2604", "deathdisease"},
 		{"7301", "drawsize"},
 		{"F503", "clumsy"},
 		{"8A00", "petrificationimmune"},
 		{"0104", "regainmount"},
 		{"6204", "nobarding"},
-		{"4304", "scarsouls"},
-		{"BD00", "spikebarbs"},
-		{"1B04", "pretenderstartsite"},
+		{"4304", "extralives"},
+		{"BD00", "spikes"},
+		{"1B04", "godsite"},
 		{"FF03", "mountiscom"},
 		{"6101", "incprovdef"},
 		{"6104", "nothrowoff"},
@@ -167,6 +243,21 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"B302", "bird"},
 		{"7304", "decayres"},
 		{"F903", "unmountedspr"},
+		{"FC00", "nametype50"},
+		{"3602", "randomstartitem"},
+		{"4D04", "sortcostbias"},
+		{"4604", "sceneryplacement"},
+		{"C500", "woundedshape"},
+		{"7D04", "scenerynoscale"},
+		{"F400", "sightvengeance"},
+		{"3F04", "scenerykind"},
+		{"8904", "rebirthasself"},
+		{"B300", "countsasfemale"},
+		{"AA02", "templetrainerterrain"},
+		{"0701", "feeblemindprovince"},
+		{"4B04", "morphaffliction"},
+		{"7704", "deathguard3d4"},
+		{"7804", "deathguard4d4"},
 		
 //		3204 - Looks like it causes undisciplined unless 3104 present on the commander
 //		3104 - See 3204
@@ -189,7 +280,6 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"C200", "secondshape"},
 		{"C300", "firstshape"},
 		{"C400", "secondtmpshape"},
-		{"C500", "secondshape"},
 		{"1C01", "maxage"},
 		{"CA00", "acidres"},
 		{"9E01", "bloodvengeance"},
@@ -202,16 +292,16 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"6E01", "formationfighter"},
 		{"6F01", "undisciplined"},
 		{"B001", "bodyguard"},
-		{"A400", "summon"},
-		{"A500", "summon"},
-		{"A600", "summon"},
+		{"A400", "makemonsters1"},
+		{"A500", "makemonsters2"},
+		{"A600", "makemonsters3"},
 		{"7001", "inspirational"},
 		{"8300", "pillagebonus"},
 		{"BE00", "berserk"},
 		{"F200", "startdom"},
 		{"F300", "pathcost"},
-		{"6F00", "waterbreathing"},
-		{"5A02", "realm#"},
+		{"6F00", "giftofwater"},
+		{"5A02", "homerealm#"},
 		{"B401", "batstartsum1"},
 		{"B501", "batstartsum2"},
 		{"B601", "batstartsum3"},
@@ -227,7 +317,6 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"AE00", "stormpower"},
 		{"B100", "firepower"},
 		{"B000", "coldpower"},
-		{"2501", "darkpower"},
 		{"A001", "chaospower"},
 		{"4401", "magicpower"},
 		{"EA00", "winterpower"},
@@ -277,13 +366,11 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"1801", "stonebeing"},
 		{"5001", "shrinkhp"},
 		{"4F01", "growhp"},
-		{"FD01", "transformation"},
+		{"FD01", "bloodattuned"},
 		{"A101", "raredomsummon"},
 		{"DB00", "domsummon20"},
-		{"F100", "domsummon"},
-		{"6B00", "domsummon2"},
-		//{"8F00", "autosum"},
-		{"AD00", "turmoilsummon"},
+		{"F100", "domsummon2"},
+		{"6B00", "domsummon"},
 		{"9200", "coldsummon"},
 		{"B800", "heretic"},
 		{"2001", "popkill"},
@@ -314,7 +401,7 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"4801", "shatteredsoul"},
 		{"CE00", "voidsum"},
 		{"AE01", "makepearls"},
-		{"5501", "inspiringres"},
+		{"5501", "buguwshape"},
 		{"1101", "drainimmune"},
 		{"AC00", "diseasecloud"},
 		{"D300", "inquisitor"},
@@ -331,7 +418,7 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"F901", "astralattuned"},
 		{"FA01", "deathattuned"},
 		{"FB01", "natureattuned"},
-		{"FC01", "bloodattuned"},
+		{"FC01", "glamourattuned"},
 		{"0A00", "magicboostF"},
 		{"0B00", "magicboostA"},
 		{"0C00", "magicboostW"},
@@ -342,15 +429,15 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"1600", "magicboostALL"},
 		{"EA01", "heatrec"},
 		{"EB01", "coldrec"},
-		{"D801", "spreadchaos/death"}, // technically these should be incscale and decscale
-		{"D901", "spreadorder/growth"},
+		{"D801", "incscale"},
+		{"D901", "decscale"},
 		{"EC00", "corpseeater"},
 		{"0602", "poisonskin"},
 		{"AB01", "bug"},
 		{"AC01", "uwbug"},
 		{"9C00", "spreaddom"},
-		{"8A01", "reform"},
-		{"8E01", "battlesum5"},
+		{"8A01", "battlesumwarm"},
+		{"8E01", "battlesum4"},
 		{"F101", "acidshield"}, // formerly acidsplash
 		{"F201", "drake"},
 		{"0402", "prophetshape"},
@@ -362,9 +449,8 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"9C01", "slimer"},
 		{"9301", "mindslime"},
 		{"9701", "resources"},
-		{"E000", "corrupt"},
+		{"E000", "corruptor"},
 		{"6800", "petrify"},
-		{"F400", "eyeloss"},
 		{"0401", "ethtrue"},
 		{"1602", "latehero"}, // formerly heroarrivallimit
 		{"1702", "sailsize"},
@@ -408,6 +494,7 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"3901", "infernoret"},
 		{"3A01", "kokytosret"},
 		{"3D01", "addrandomage"}, // formerly infernalcrossbreedingmult
+		{"8002", "mageagepct"},
 		{"3D02", "unsurr"},
 		{"4502", "combatcaster"},
 		{"4902", "homeshape"},
@@ -416,16 +503,14 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"4C02", "nowish"},
 		{"5201", "bugreform"}, // formerly swarmbody
 		{"5202", "mason"},
-		{"5601", "taxcollector"},
+		{"5601", "bugswarmshape"},
 		{"5602", "onisummon"}, // formerly onisummoner
 		{"5D02", "sunawe"},
 		{"5F02", "spiritsight"},
-		{"6001", "ownblood"},
+		{"6001", "tmpbloodslaves"},
 		{"6002", "invisible"}, // formerly invisibility
 		{"6102", "startaff"}, // formerly startaffliction
 		{"6500", "ivylord"},
-		//{"6601", "formationfighter"},
-		{"6802", "spellsinger"},
 		{"6A02", "magicstudy"}, // formerly magicallyattunedresearcher
 		{"6E02", "triplegod"},
 		{"6F02", "triplegodmag"},
@@ -449,9 +534,8 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"9D01", "deathcurse"},
 		{"A201", "noriverpass"},
 		{"A301", "falsearmy"},
-		{"A800", "summon5"},
-		{"AD01", "ainorec"}, // formerly ainorecruit
-		{"C301", "researchwithoutmagic"},
+		{"A800", "makemonsters5"},
+		{"C301", "magicimmune"},
 		{"CB01", "autocompete"}, // formerly mustfightinarena
 		{"CC00", "deathparalyze"}, // formerly deathwail
 		{"CC01", "adventurers"},
@@ -459,10 +543,10 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"D501", "reqlab"}, // formerly requireslabtorecruit
 		{"D601", "reqtemple"}, // formerly requirestempletorecruit
 		{"D701", "horrormarked"},
-		{"DA00", "changetargetgenderforseductionandseductionimmune"},
+		{"DA00", "beauty"},
 		{"DE01", "overcharged"},
-		{"E601", "guardianspiritmodifier"},
-		{"E801", "isashah"},
+		{"E601", "guardspiritbonus"},
+		{"E801", "userestricteditem"},
 		{"E901", "iceforging"},
 		{"EC01", "isayazad"},
 		{"ED00", "deadhp"},
@@ -470,14 +554,12 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"F000", "blessfly"}, // formerly flieswhenblessed
 		{"F401", "plant"},
 		{"F900", "clockworklord"},
-		{"8802", "commaster"},
 		{"8402", "minsizeleader"},
 		{"5104", "comslave"}, // formerly autocomslave
 		{"8102", "skirmisher"},
 		{"B102", "ironvul"},
 		{"AE02", "heathensummon"},
 		{"B002", "unseen"},
-		{"3602", "startitem"},
 		{"8202", "slaver"},
 		{"9600", "reformtime"}, // formerly immortaltimer
 		{"9500", "immortalrespawn"},
@@ -514,7 +596,7 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"7B02", "polyimmune"},
 		// Like a vine shield but it horror marks instead
 		{"7F00", "horrormark"},
-		{"9101", "deathdisease"},
+		{"9101", "battlesum1d2"},
 		{"B301", "allret"},
 		{"BB00", "percentpathreduction"},
 		{"F001", "aciddigest"},
@@ -545,7 +627,9 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 		{"3401", "moralebonus"},
 		{"9402", "uncurableaffliction"},
 		{"AC02", "autoblessed"},
-		{"9902", "domimmortal"},
+		{"9902", "springimmortal"},
+		{"6802", "spellsinger"},
+		{"AD00", "turmoilsummon"},
 		{"9F02", "wintersummon1d3"},
 		{"EF00", "maxdeadhp"},
 		
@@ -697,7 +781,7 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 							monRandomMagic.link = value;
 							monRandomMagic.rand = 100;
 						} else if (path == 53) {
-							monRandomMagic.mask = 32640;
+							monRandomMagic.mask = 65408;
 							monRandomMagic.nbr = 1;
 							monRandomMagic.link = value;
 							monRandomMagic.rand = 100;
@@ -737,7 +821,7 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 								ranMagic.nbr++;
 								found = true;
 							}
-							if (ranMagic.mask == 32640 && path == 53 && ranMagic.link == value) {
+							if (ranMagic.mask == 65408 && path == 53 && ranMagic.link == value) {
 								ranMagic.nbr++;
 								found = true;
 							}
@@ -833,9 +917,12 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 				monster.setArmor1(getBytes2(startIndex + 852) == 0 ? null : getBytes2(startIndex + 852));
 				monster.setArmor2(getBytes2(startIndex + 854) == 0 ? null : getBytes2(startIndex + 854));
 				monster.setArmor3(getBytes2(startIndex + 856) == 0 ? null : getBytes2(startIndex + 856));
-				monster.setBasecost(getBytes2(startIndex + 862));
+				monster.setArmor4(getBytes2(startIndex + 858) == 0 ? null : getBytes2(startIndex + 858));
+				monster.setArmor5(getBytes2(startIndex + 860) == 0 ? null : getBytes2(startIndex + 860));
+				monster.setGcost(getBytes2(startIndex + 862));
 				monster.setRcost(getBytes2(startIndex + 864));
 				monster.setRpcost(getBytes4(startIndex + 868));
+				monster.addAttribute(new Attr("bodytype", getBytes4(startIndex + 884)));
 
 				List<AttributeValue> attributes = getAttributes(startIndex+ Starts.MONSTER_ATTRIBUTE_OFFSET);
 				for (AttributeValue attr : attributes) {
@@ -850,11 +937,7 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 									i++;
 								}
 							} else if (KNOWN_MONSTER_ATTRS[x][1].equals("startage")) {
-								int age = Integer.parseInt(attr.values.get(0));
-								if (age == -1) {
-									age = 0;
-								}
-								monster.addAttribute(new Attr(KNOWN_MONSTER_ATTRS[x][1], Integer.toString((int)(age+age*.1))));
+								monster.addAttribute(new Attr(KNOWN_MONSTER_ATTRS[x][1], attr.values.get(0)));
 							} else if (KNOWN_MONSTER_ATTRS[x][1].equals("heatrec")) {
 								int val = Integer.parseInt(attr.values.get(0));
 								if (val == 10) {
@@ -872,12 +955,7 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 								}
 								monster.addAttribute(new Attr(KNOWN_MONSTER_ATTRS[x][1], Integer.toString(val)));
 							} else if (KNOWN_MONSTER_ATTRS[x][1].equals("incunrest")) {
-								double val = Double.parseDouble(attr.values.get(0))/10d;
-								if (val < 1 && val > -1) {
-									monster.addAttribute(new Attr(KNOWN_MONSTER_ATTRS[x][1], Double.toString(val)));
-								} else {
-									monster.addAttribute(new Attr(KNOWN_MONSTER_ATTRS[x][1], Integer.toString((int)val)));
-								}
+								monster.addAttribute(new Attr(KNOWN_MONSTER_ATTRS[x][1], new BigDecimal(attr.values.get(0)).movePointLeft(1).stripTrailingZeros().toPlainString()));
 							} else if (KNOWN_MONSTER_ATTRS[x][1].equals("petrify")) {
 	 							monster.addAttribute(new Attr(KNOWN_MONSTER_ATTRS[x][1], "1"));
 							} else if (KNOWN_MONSTER_ATTRS[x][1].equals("eyes")) {
@@ -960,13 +1038,13 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 									monster.addAttribute(new Attr("startdom", 1));
 								}
 	 							monster.addAttribute(new Attr(KNOWN_MONSTER_ATTRS[x][1], attr.values.get(0)));
-							} else if (KNOWN_MONSTER_ATTRS[x][1].equals("spreadchaos/death")) {
+							} else if (KNOWN_MONSTER_ATTRS[x][1].equals("incscale")) {
 								if (attr.values.get(0).equals("100")) {
 									monster.addAttribute(new Attr("spreadchaos", 1));
 								} else if (attr.values.get(0).equals("103")) {
 									monster.addAttribute(new Attr("spreaddeath", 1));
 								}
-							} else if (KNOWN_MONSTER_ATTRS[x][1].equals("spreadorder/growth")) {
+							} else if (KNOWN_MONSTER_ATTRS[x][1].equals("decscale")) {
 								if (attr.values.get(0).equals("100")) {
 									monster.addAttribute(new Attr("spreadorder", 1));
 								} else if (attr.values.get(0).equals("103")) {
@@ -977,6 +1055,9 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 								monster.addAttribute(new Attr(KNOWN_MONSTER_ATTRS[x][1], Integer.toString(val*10)));
 							} else {
 	 							monster.addAttribute(new Attr(KNOWN_MONSTER_ATTRS[x][1], attr.values.get(0)));
+								for (int i = 1; i < attr.values.size(); i++) {
+									monster.addAttribute(new Attr(KNOWN_MONSTER_ATTRS[x][1] + "_" + (i+1), attr.values.get(i)));
+								}
 							}
 						}
 					}
@@ -993,8 +1074,11 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 						monster.addAttribute(new Attr(bit, 1));
 					}
 				}
+				if (monster.getMapmove() == 100) {
+					monster.addAttribute(new Attr("teleport", 1));
+				}
 
-				if (monster.getAttribute("slow_to_recruit") != null) {
+				if (monster.getAttribute("slowrec") != null) {
 					monster.addAttribute(new Attr("rt", "2"));
 				} else {
 					monster.addAttribute(new Attr("rt", "1"));
@@ -1032,6 +1116,9 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 					additionalLeader = monster.getAttribute("additional leadership").toString();
 				}
 				monster.addAttribute(new Attr("leader", 50+Integer.parseInt(additionalLeader)));
+				if (!"0".equals(additionalLeader) && !"".equals(additionalLeader)) {
+					monster.addAttribute(new Attr("leaderbonus", additionalLeader));
+				}
 				if (largeBitmap.contains("noleader")) {
 					if (!"".equals(additionalLeader)) {
 						monster.addAttribute(new Attr("leader", additionalLeader));
@@ -1236,7 +1323,7 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 					}
 				}
 
-				if (largeBitmap.contains("misc2")) {
+				if (largeBitmap.contains("noitem")) {
 					monster.addAttribute(new Attr("hand", 0));
 					monster.addAttribute(new Attr("head", 0));
 					monster.addAttribute(new Attr("body", 0));
@@ -1265,6 +1352,12 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 					if ((val & 0x0010) != 0) {
 						numHands++;
 					}
+					if ((val & 0x0020) != 0) {
+						numHands++;
+					}
+					if ((val & 0x0040) != 0) {
+						numHands++;
+					}
 					if ((val & 0x0080) != 0) {
 						numHands++;
 					}
@@ -1274,10 +1367,22 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 					if ((val & 0x0200) != 0) {
 						numBows++;
 					}
+					if ((val & 0x0400) != 0) {
+						numBows++;
+					}
+					if ((val & 0x0800) != 0) {
+						numBows++;
+					}
+					if ((val & 0x1000) != 0) {
+						numBows++;
+					}
 					if ((val & 0x2000) != 0) {
 						numHeads++;
 					}
 					if ((val & 0x4000) != 0) {
+						numHeads++;
+					}
+					if ((val & 0x8000) != 0) {
 						numHeads++;
 					}
 					if ((val & 0x10000) != 0) {
@@ -1298,6 +1403,12 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 					if ((val & 0x200000) != 0) {
 						numMisc++;
 					}
+					if ((val & 0x400000) != 0) {
+						numMisc++;
+					}
+					if ((val & 0x800000) != 0) {
+						numMisc++;
+					}
 					if ((val & 0x1000000) != 0) {
 						crownOnly = true;
 					}
@@ -1310,7 +1421,7 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 					if (crownOnly) {
 						monster.addAttribute(new Attr("crownonly", "1"));
 					}
-				} else if (!largeBitmap.contains("misc2")) {
+				} else if (!largeBitmap.contains("noitem")) {
 					monster.addAttribute(new Attr("hand", 2));
 					monster.addAttribute(new Attr("bow", 1));
 					monster.addAttribute(new Attr("head", 1));
@@ -1413,6 +1524,13 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 			csv.close();
 			wb.close();
 			
+			csv = CSVWriter.getBFW("body_types", SSType.CSV);
+			csv.write("value\tname\n");
+			for (String[] bodyType : BODY_TYPES) {
+				csv.write(bodyType[0] + "\t" + bodyType[1] + "\n");
+			}
+			csv.close();
+			
 			wb = new XSSFWorkbook();
 			fos = CSVWriter.getFOS("monster", SSType.XLSX);
 			csv = CSVWriter.getBFW("monster", SSType.CSV);
@@ -1424,7 +1542,7 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 				if (rowNum == 0) {
 					XSSFRow row = sheet.createRow(rowNum);
 					for (int i = 0; i < unit_columns.length; i++) {
-						if (unit_columns[i].startsWith("wpn") || unit_columns[i].startsWith("armor") || unit_columns[i].startsWith("realm")) {
+						if (unit_columns[i].startsWith("wpn") || unit_columns[i].startsWith("armor") || unit_columns[i].startsWith("homerealm")) {
 							removedColumns++;
 							continue;
 						}
@@ -1435,7 +1553,7 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 				XSSFRow row = sheet.createRow(rowNum);
 				removedColumns = 0;
 				for (int i = 0; i < unit_columns.length; i++) {
-					if (unit_columns[i].startsWith("wpn") || unit_columns[i].startsWith("armor") || unit_columns[i].startsWith("realm")) {
+					if (unit_columns[i].startsWith("wpn") || unit_columns[i].startsWith("armor") || unit_columns[i].startsWith("homerealm")) {
 						removedColumns++;
 						continue;
 					}
@@ -1545,7 +1663,7 @@ public class MonsterStatIndexer extends AbstractStatIndexer {
 					rowNum++;
 				}
 				for (int i = 0; i < unit_columns.length; i++) {
-					if (!unit_columns[i].startsWith("realm")) {
+					if (!unit_columns[i].startsWith("homerealm")) {
 						continue;
 					}
 					Object object = monster.getAttribute(unit_columns[i]);

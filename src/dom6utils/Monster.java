@@ -49,7 +49,9 @@ public class Monster {
 	private Integer armor1;
 	private Integer armor2;
 	private Integer armor3;
-	private Integer basecost;
+	private Integer armor4;
+	private Integer armor5;
+	private Integer gcost;
 	private Integer rcost;
 	private Integer rpcost;
 	private Set<Attr> attributes = new TreeSet<Attr>();
@@ -83,7 +85,9 @@ public class Monster {
 		baseAttrs.add("armor1");  
 		baseAttrs.add("armor2");  
 		baseAttrs.add("armor3");  
-		baseAttrs.add("basecost");
+		baseAttrs.add("armor4");
+		baseAttrs.add("armor5");
+		baseAttrs.add("gcost");
 		baseAttrs.add("rcost");   
 		baseAttrs.add("rpcost");  
 	}
@@ -237,11 +241,23 @@ public class Monster {
 	public void setArmor3(Integer armor3) {
 		this.armor3 = armor3;
 	}
-	public Integer getBasecost() {
-		return basecost;
+	public Integer getArmor4() {
+		return armor4;
 	}
-	public void setBasecost(Integer basecost) {
-		this.basecost = basecost;
+	public void setArmor4(Integer armor4) {
+		this.armor4 = armor4;
+	}
+	public Integer getArmor5() {
+		return armor5;
+	}
+	public void setArmor5(Integer armor5) {
+		this.armor5 = armor5;
+	}
+	public Integer getGcost() {
+		return gcost;
+	}
+	public void setGcost(Integer gcost) {
+		this.gcost = gcost;
 	}
 	public Integer getRcost() {
 		return rcost;
