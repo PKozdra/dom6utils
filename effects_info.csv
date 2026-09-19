@@ -4,7 +4,7 @@
 3	Fatigue  {Wpn: #dt_stun}
 4	Cause Fear (Type I)
 7	Poison (HP damage) {Wpn: #dt_poison}
-8	Remove Fatigue (?)
+8	Remove Fatigue
 10	Bless/Buff (Type I)
 11	Cause Affliction
 13	Heal
@@ -26,7 +26,7 @@
 31	Call Horror
 32	Damage (x3 vs Large Creatures) {Wpn: #dt_large}
 33	Damage (x2 vs Small Creatures) {Wpn: #dt_small}
-34	Unknown
+34	Wish
 35	Cross Breeding
 36	Disintegrate
 37	Remote Summon (Permanent Units)
@@ -37,7 +37,7 @@
 42	Affect Province with Anonymous Event
 43	Edge of Battlefield Summon
 44	Transformation
-46	Poison (Stun)
+46	Size dependent fatigue {Wpn: #dt_sizestun}
 48	Remote Site Search
 49	Wind Ride
 50	Remote Summon - Assassination
@@ -94,18 +94,18 @@
 113	Astral Harpoon
 114	Awaken Treelord
 115	Acashic Record
-116	Swallow if Smaller
+116	Unleash Imprisoned Ones
 117	Alchemize Gems
 118	Blood Feast
 119	Remote Summon Stealthy Commander
-120	Unleash Imprisoned Ones
+120	Swallow if Smaller
 121	Swallow (Size 1 and 2 only)
 122	Swallow if Smaller, else Damage
 123	Damage Armor (can destroy magic items)
 125	Mind Vessel
 126	Call Horror
 127	Infernal Breeding
-128	Stun/Fascinate
+128	Stun
 129	Interrupt Damage
 130	Polymorph Caster
 131	Cure Affliction on Others
@@ -120,32 +120,32 @@
 140	? Enchant until Spring
 141	Call the Birds of Splendour
 142	Salt Damage
-143	Unknown
-144	Unknown
-145	Unknown
+143	Swallow if Smaller
+144	Cloud strength 1
+145	Cloud strength 2
 146	Cloud
 147	Lingering Cloud
-148	Unknown
-149	Unknown
-150	Unknown
+148	Cloud strength 5
+149	Cloud strength 6
+150	Cloud strength 7
 151	Unknown
-152	Unknown
+152	Disenchantment
 153	Elemental Opposition
 154	Unknown
 155	Unknown
-156	Unknown
-157	Unknown
+156	Probe a Global Enchantment
+157	Astral Disruption
 158	Unknown
-159	Unknown
+159	Break Armor
 160	Transport gems
 161	Transport heavy item
-162	Unknown
-163	Unknown
-164	Unknown
+162	Mirror Image
+163	Nexus Gate
+164	Alchemy
 165	Unknown
-166	Unknown
-167	Unknown
-168	Unknown
+166	Animate Scenery
+167	Lichcraft
+168	Project Self
 169	Unknown
 170	Unknown
 500	Set Effect Value (1) if lower
