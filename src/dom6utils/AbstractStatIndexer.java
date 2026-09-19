@@ -71,7 +71,11 @@ public abstract class AbstractStatIndexer {
 			bufferedReader = new BufferedReader(effectModBitsFileReader);
 			while ((line = bufferedReader.readLine()) != null) {
 				StringTokenizer tok = new StringTokenizer(line, "\t");
-				Long attrNum = Long.parseLong(tok.nextToken());
+				String first = tok.nextToken();
+				if (!first.matches("[0-9]+")) {
+					continue;
+				}
+				Long attrNum = Long.parseLong(first);
 				String attrVal = tok.nextToken();
 				effectModifierKeys.put(attrNum, attrVal);
 			}
@@ -200,6 +204,7 @@ public abstract class AbstractStatIndexer {
 		List<AttributeValue> attrList = new ArrayList<AttributeValue>();
 		stream.skip(skip);
 		byte[] c = new byte[2];
+		int position = 0;
 		while ((stream.read(c, 0, 2)) != -1) {
 			String high = String.format("%02X", c[1]);
 			String low = String.format("%02X", c[0]);
@@ -207,17 +212,18 @@ public abstract class AbstractStatIndexer {
 				AttributeValue val = new AttributeValue(low + high);
 				if (attrList.contains(val)) {
 					val = attrList.get(attrList.indexOf(val));
+				} else {
+					attrList.add(val);
 				}
 				stream.skip(6);
-				byte[] d = new byte[4];
-				stream.read(d, 0, 4);
-				String high1 = String.format("%02X", d[3]);
-				String low1 = String.format("%02X", d[2]);
-				high = String.format("%02X", d[1]);
-				low = String.format("%02X", d[0]);
-				val.values.add(Integer.toString(new BigInteger(high1 + low1 + high + low, 16).intValue()));
-				attrList.add(val);
-				stream.skip(4);
+				byte[] d = new byte[8];
+				stream.read(d, 0, 8);
+				StringBuilder hex = new StringBuilder();
+				for (int i = 7; i >= 0; i--) {
+					hex.append(String.format("%02X", d[i]));
+				}
+				val.values.add(Long.toString(new BigInteger(hex.toString(), 16).longValue()));
+				val.positions.add(position++);
 			} else {
 				break;
 			}
@@ -335,6 +341,7 @@ public abstract class AbstractStatIndexer {
 	protected static class AttributeValue {
 		String attribute;
 		List<String> values = new ArrayList<String>();
+		List<Integer> positions = new ArrayList<Integer>();
 		
 		public AttributeValue(String attribute) {
 			super();

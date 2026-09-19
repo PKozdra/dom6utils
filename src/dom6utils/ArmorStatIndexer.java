@@ -37,7 +37,7 @@ import dom6utils.CSVWriter.Delimiter;
 import dom6utils.CSVWriter.SSType;
 
 public class ArmorStatIndexer extends AbstractStatIndexer {
-	public static String[] armors_columns = {"id", "name", "type", "def", "enc", "rcost", "end"};
+	public static String[] armors_columns = {"id", "name", "type", "def", "enc", "rcost", "ironarmor", "woodenarmor", "end"};
 	public static String[] attributes_by_armor_columns = {"armor_number", "attribute", "raw_value", "end"};
 	public static String[] protections_by_armor_columns = {"zone_number", "protection", "armor_number", "end"};
 
@@ -102,6 +102,11 @@ public class ArmorStatIndexer extends AbstractStatIndexer {
 				long value = getBytes4(valueIndex);
 				while (attrib != 0) {
 					attributes.add(new Attribute(armorNumber, attrib, value));
+					if (attrib == 267) {
+						armor.parameters.put("ironarmor", value);
+					} else if (attrib == 269) {
+						armor.parameters.put("woodenarmor", value);
+					}
 					newIndex+=4;
 					valueIndex+=4;
 					attrib = getBytes4(newIndex);

@@ -37,7 +37,7 @@ import dom6utils.CSVWriter.Delimiter;
 import dom6utils.CSVWriter.SSType;
 
 public class WeaponStatIndexer extends AbstractStatIndexer {
-	public static String[] weapons_columns = {"id", "name", "effect_record_id", "att", "def", "len", "nratt", "ammo", "secondaryeffect", "secondaryeffectalways", "rcost", "weapon", "end"};																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																						
+	public static String[] weapons_columns = {"id", "name", "effect_record_id", "att", "def", "len", "nratt", "ammo", "secondaryeffect", "secondaryeffectalways", "rcost", "bonus", "weapon", "end"};																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																						
 	public static String[] effects_weapons_columns = {"record_id", "effect_number", "duration", "ritual", "object_type", "raw_argument", "modifiers_mask", "range_base", "range_per_level", "range_strength_divisor", "area_base", "area_per_level", "area_battlefield_pct", "end"};
 	public static String[] attributes_by_weapons_columns = {"weapon_number", "attribute", "raw_value", "end"};
 
@@ -89,6 +89,9 @@ public class WeaponStatIndexer extends AbstractStatIndexer {
 				weapon.parameters.put("secondaryeffect", bytes2 > 0 ? bytes2 : 0);
 				weapon.parameters.put("secondaryeffectalways", bytes2 < 0 ? Math.abs(bytes2) : 0);
 				weapon.parameters.put("rcost", getBytes2(startIndex + 94));
+				if ((getBytes8(startIndex + 64) & 0x8000000L) != 0) {
+					weapon.parameters.put("bonus", 1);
+				}
 				
 		        List<Attribute> attributes = new ArrayList<Attribute>();
 				long newIndex = startIndex+Starts.WEAPON_ATTRIBUTE_OFFSET;
@@ -113,7 +116,7 @@ public class WeaponStatIndexer extends AbstractStatIndexer {
 					effect.object_type = "Weapon";
 					effect.ritual = 0;
 					effect.modifiers_mask = getBytes8(startIndex+64);
-					effect.raw_argument = getBytes2(startIndex+40);
+					effect.raw_argument = getBytes8(startIndex+40);
 					effect.range_base = getBytes2(startIndex+56);
 					effect.area_base = getBytes2(startIndex+90);
 					weapon.effect = effect;

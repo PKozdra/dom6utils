@@ -37,7 +37,7 @@ import dom6utils.CSVWriter.Delimiter;
 import dom6utils.CSVWriter.SSType;
 
 public class SpellStatIndexer extends AbstractStatIndexer {
-	public static String[] spells_columns = {"id","name", "school", "researchlevel", "path1", "pathlevel1", "path2", "pathlevel2", "effect_record_id", "effects_count", "precision", "fatiguecost", "gemcost", "next_spell", "damage", "end"};																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																						
+	public static String[] spells_columns = {"id","name", "school", "researchlevel", "path1", "pathlevel1", "path2", "pathlevel2", "effect_record_id", "nreff", "precision", "fatiguecost", "gemcost", "nextspell", "damage", "spec2", "end"};																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																						
 	public static String[] effects_spells_columns = {"record_id", "effect_number", "duration", "ritual", "object_type", "raw_argument", "modifiers_mask", "range_base", "range_per_level", "range_strength_divisor", "area_base", "area_per_level", "area_battlefield_pct", "end"};
 	public static String[] attributes_by_spell_columns = {"spell_number", "attribute", "raw_value", "end"};
 
@@ -135,10 +135,11 @@ public class SpellStatIndexer extends AbstractStatIndexer {
 				
 				effect.raw_argument = getBytes8(startIndex+56);
 
-				spell.parameters.put("effects_count", getBytes2(startIndex + 64l));
+				spell.parameters.put("nreff", getBytes2(startIndex + 64l));
 				
 				effect.modifiers_mask = getBytes8(startIndex+80);
-				spell.parameters.put("next_spell", getBytes2(startIndex + 96l));
+				spell.parameters.put("nextspell", getBytes2(startIndex + 96l));
+				spell.parameters.put("spec2", getBytes8(startIndex + 88l));
 
 				effect.record_number = spellNumber;
 				effect.object_type = "Spell";

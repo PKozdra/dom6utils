@@ -18,12 +18,14 @@ import java.io.BufferedWriter;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Paths;
 import java.util.Locale;
 
 import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
@@ -101,7 +103,7 @@ public class CSVWriter {
 						}
 						
 						if (curCell != null) {
-							writer.write(utf8Safe(df.formatCellValue(curCell)).replaceAll("\\r\\n|\\r|\\n", "\\\\n"));
+							writer.write(utf8Safe(formatCell(df, curCell)).replaceAll("\\r\\n|\\r|\\n", "\\\\n"));
 						}
 					}
 				}
@@ -111,6 +113,16 @@ public class CSVWriter {
 		}
 	}
 	
+	private static String formatCell(DataFormatter df, Cell cell) {
+		if (cell.getCellType() == CellType.NUMERIC) {
+			double value = cell.getNumericCellValue();
+			if (value == Math.rint(value) && !Double.isInfinite(value)) {
+				return new BigDecimal(value).toPlainString();
+			}
+		}
+		return df.formatCellValue(cell);
+	}
+
 	private static String utf8Safe(String s) {
 		byte[] raw = s.getBytes(StandardCharsets.ISO_8859_1);
 		try {
