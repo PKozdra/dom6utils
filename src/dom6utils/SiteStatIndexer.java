@@ -37,19 +37,29 @@ import dom6utils.CSVWriter.Delimiter;
 import dom6utils.CSVWriter.SSType;
 
 public class SiteStatIndexer extends AbstractStatIndexer {
-	public static String[] site_columns = {"id", "name", "rarity", "loc", "level", "path", "F", "A", "W", "E", "S", "D", "N", "G", "B", "gold", "res", 
-			"sup", "unr", "exp", "lab", "fort", "scale1", "scale2", "domspread", "turmoil", "sloth", "cold", "death", "misfortune", "drain", 
-			"fireres", "coldres", "shockres", "poisonres", "str", "prec", "mor", "undying", "att", "darkvision", "aawe", "rit", "ritrng", 
-			"hmon1", "hmon2", "hmon3", "hmon4", "hmon5", "voidgate", "sum1", "n_sum1", "sum2", "n_sum2", "sum3", "n_sum3", "conj", "alter", "evo", 
-			"const", "ench", "thau", "blood", "heal", "disease", "curse", "horror", "holyfire", "holypow", "scry", "adventure", "other", "sum4", "n_sum4", 
-			"hcom1", "hcom2", "hcom3", "hcom4", "hcom5", "mon1", "mon2", "mon3", "mon4", "mon5", "com1", "com2", "com3", "com4", "com5", "reveal", 
-			"provdef1", "provdef2", "def", "F2", "A2", "W2", "E2", "S2", "D2", "N2", "B2", "awe", "reinvigoration", "airshield", "provdefcom", 
-			"domconflict", "sprite", "nationalrecruits", "natmon","natcom", "throneclustering","wilddefenders", "domconflict", "rituallevelmodifier",
-			"callgodbonus", "magicresistancebonus", "bringgold", "scorch", "evil", "scryrange", "addtolimitedrecruitment", "ageratereduction", "dragonlord", "corpselord", "ivylord", "maximizeorder",
-			"pdconscript", "mr", "bringres", "provinc", "recpoints", "recpointpercent", "recpointpercentcmd", "agingpercent", "unaging", "popgrowth", "end"};																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																									
+	public static String[] site_columns = {"id", "name", "rarity", "loc", "level", "path", "F", "A", "W", "E", "S", "D", "N", "G", "B", "gold", "thronegold", "res", 
+			"supply", "decunrest", "xp", "lab", "fort", "scale1", "scale2", "dominion", "goddomchaos", "goddomlazy", "goddomcold", "goddomdeath", "goddommisfortune", "goddomdrain", 
+			"blessfireres", "blesscoldres", "blessshockres", "blesspoisres", "blessstr", "prec", "blessmor", "blessdtv", "blessatt", "blessdarkvis", "blessanimawe", "rit", "ritrng", 
+			"homemon1", "homemon2", "homemon3", "homemon4", "homemon5", "voidgate", "sum1", "n_sum1", "sum2", "n_sum2", "sum3", "n_sum3", "conjcost", "altcost", "evocost", 
+			"constcost", "enchcost", "thaucost", "bloodcost", "heal", "disease", "curse", "horrormark", "holyfire", "holypower", "scry", "adventureruin", "sum4", "n_sum4", 
+			"homecom1", "homecom2", "homecom3", "homecom4", "homecom5", "mon1", "mon2", "mon3", "mon4", "mon5", "com1", "com2", "com3", "com4", "com5", "reveal", 
+			"defunit1", "defunit2", "blessdef", "F2", "A2", "W2", "E2", "S2", "D2", "N2", "B2", "awe", "blessreinvig", "airshield", "provdefcom", 
+			"domwar", "sprite", "nat", "natmon","natcom", "cluster","wild", "rituallevelmodifier",
+			"recallgod", "magicresistancebonus", "minegold", "scorch", "evil", "scryrange", "addtolimitedrecruitment", "ageratereduction", "dragonlord", "corpselord", "ivylord", "maximizeorder",
+			"pdconscript", "blessmr", "bringres", "recpoints", "recpointpercent", "recpointpercentcmd", "agingpercent", "unaging", "popgrowth", "temple", "defmult", "defcom", "artifactyearning", "blesshp", "blessairshld", "blessawe", "blessprec", 
+			"G2", "claim", "firerange", "airrange", "waterrange", "earthrange", "astralrange", "deathrange", "naturerange", "glamourrange", "bloodrange", "elementrange", "sorceryrange", "allrange", "nat_2", "onimountain", 
+			"end"};																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																																									
 
 	private static String[][] KNOWN_SITE_ATTRS = {
-			{"2602", "summon1"},
+			{"1000", "temple"},
+			{"E100", "defmult"},
+			{"E700", "defcom"},
+			{"9102", "artifactyearning"},
+			{"ED03", "blesshp"},
+			{"F403", "blessairshld"},
+			{"F603", "blessawe"},
+			{"F803", "blessprec"},
+			{"2602", "summon"},
 			{"2702", "summon2"},
 			{"2802", "summon3"},
 			{"2902", "summon4"},
@@ -62,9 +72,10 @@ public class SiteStatIndexer extends AbstractStatIndexer {
 			
 			{"1A00", "recpoints"},
 			{"6D01", "pdconscript"},
-			{"EB03", "mr"},
+			{"EB03", "blessmr"},
 			{"8001", "bringres"},
-			{"0D00", "provinc"},
+			{"0D00", "gold"},
+			{"9302", "thronegold"},
 			{"C702", "recpointpercent"},
 			{"C802", "recpointpercentcmd"},
 			{"C902", "agingpercent"},
@@ -80,68 +91,67 @@ public class SiteStatIndexer extends AbstractStatIndexer {
 			{"0700", "N"},
 			{"0800", "G"},
 			{"0900", "B"},
-			{"9302", "gold"},
 			{"0E00", "res"},
-			{"1400", "sup"},
-			{"1300", "unr"},
-			{"1600", "exp"},
+			{"1400", "supply"},
+			{"1300", "decunrest"},
+			{"1600", "xp"},
 			{"0F00", "lab"},
 			{"1100", "fort"},
-			{"1E00", "hcom#"},
-			{"1D00", "hmon#"},
+			{"1E00", "homecom#"},
+			{"1D00", "homemon#"},
 			{"0C00", "com#"},
 			{"0B00", "mon#"},
-			{"3C00", "conj"},
-			{"3D00", "alter"},
-			{"3E00", "evo"},
-			{"3F00", "const"},
-			{"4000", "ench"},
-			{"4100", "thau"},
-			{"4200", "blood"},
+			{"3C00", "conjcost"},
+			{"3D00", "altcost"},
+			{"3E00", "evocost"},
+			{"3F00", "constcost"},
+			{"4000", "enchcost"},
+			{"4100", "thaucost"},
+			{"4200", "bloodcost"},
 			{"4600", "heal"},
 			{"1500", "disease"},
 			{"4700", "curse"},
-			{"1800", "horror"},
+			{"1800", "horrormark"},
 			{"4400", "holyfire"},
-			{"4300", "holypow"},
+			{"4300", "holypower"},
 			{"4800", "scry"},
-			{"C000", "adventure"},
+			{"C000", "adventureruin"},
 			{"3900", "voidgate"},
-			{"1501", "domspread"},
-			{"1901", "turmoil"},
-			{"1A01", "sloth"},
-			{"1B01", "cold"},
-			{"1C01", "death"},
-			{"1D01", "misfortune"},
-			{"1E01", "drain"},
-			{"EF03", "fireres"},
-			{"F003", "coldres"},
-			{"EE03", "str"},
+			{"1501", "dominion"},
+			{"1901", "goddomchaos"},
+			{"1A01", "goddomlazy"},
+			{"1B01", "goddomcold"},
+			{"1C01", "goddomdeath"},
+			{"1D01", "goddommisfortune"},
+			{"1E01", "goddomdrain"},
+			{"EF03", "blessfireres"},
+			{"F003", "blesscoldres"},
+			{"EE03", "blessstr"},
 			{"0402", "prec"},
-			{"E803", "mor"},
-			{"F103", "shockres"},
-			{"EC03", "undying"},
-			{"E903", "att"},
-			{"F203", "poisonres"},
-			{"F703", "darkvision"},
-			{"F503", "aawe"},
-			{"1401", "throne"},
+			{"E803", "blessmor"},
+			{"F103", "blessshockres"},
+			{"EC03", "blessdtv"},
+			{"E903", "blessatt"},
+			{"F203", "blesspoisres"},
+			{"F703", "blessdarkvis"},
+			{"F503", "blessanimawe"},
+			{"1401", "claim"},
 			{"0A01", "fortparts"},
 			{"0601", "reveal"},
-			{"E000", "provdef#"},
-			{"EA03", "def"},
+			{"E000", "defunit#"},
+			{"EA03", "blessdef"},
 			{"0202", "awe"},
-			{"F303", "reinvigoration"},
+			{"F303", "blessreinvig"},
 			{"0002", "airshield"},
 			{"4A00", "provdefcom"},
-			{"7501", "nationalrecruits"},
+			{"7501", "nat"},
 			{"7601", "natmon"},
 			{"7701", "natcom"},
-			{"1601", "throneclustering"},
-			{"2401", "wilddefenders"},
-			{"2A00", "domconflict"},
+			{"1601", "cluster"},
+			{"2401", "wild"},
+			{"2A00", "domwar"},
 			{"6A01", "rituallevelmodifier"},
-			{"7101", "callgodbonus"},
+			{"7101", "recallgod"},
 			{"F701", "magicresistancebonus"},
 			{"FA00", "firerange"},
 			{"FB00", "airrange"},
@@ -156,13 +166,17 @@ public class SiteStatIndexer extends AbstractStatIndexer {
 			{"0401", "sorceryrange"},
 			{"0501", "allrange"},
 			
-			{"6400", "incscale1"},
-			{"6600", "incscale2"},			
-			{"6800", "incscale3"},
-			{"6A00", "incscale4"},
-			{"6700", "deccscale2"},
+			{"6400", "decscalemax1"},
+			{"6600", "decscale"},			
+			{"6800", "decscalemax3"},
+			{"6A00", "decscalemax4"},
+			{"6700", "incscale"},
+			{"6900", "incscalemax3"},
+			{"6C00", "decscalemax5"},
+			{"7000", "decscalemax7"},
+			{"7902", "onimountain"},
 
-			{"7F01", "bringgold"},
+			{"7F01", "minegold"},
 			{"7602", "scorch"},
 			
 			{"2301", "evil"},
@@ -233,6 +247,7 @@ public class SiteStatIndexer extends AbstractStatIndexer {
 				site.parameters.put("sprite", path == -1 ? "" : spriteOffset[path] + sprite);
 				
 				List<AttributeValue> attributes = getAttributes(startIndex + Starts.SITE_ATTRIBUTE_OFFSET);
+				int claimPosition = attributes.contains(new AttributeValue("1401")) ? attributes.get(attributes.indexOf(new AttributeValue("1401"))).positions.get(0) : -1;
 				for (AttributeValue attr : attributes) {
 					boolean found = false;
 					for (int x = 0; x < KNOWN_SITE_ATTRS.length; x++) {
@@ -246,30 +261,47 @@ public class SiteStatIndexer extends AbstractStatIndexer {
 								}
 							} else {
 								switch (KNOWN_SITE_ATTRS[x][1]) {
-								case ("conj"):
-								case ("alter"):
-								case ("evo"):
-								case ("const"):
-								case ("ench"):
-								case ("thau"):
-								case ("blood"):
+								case ("conjcost"):
+								case ("altcost"):
+								case ("evocost"):
+								case ("constcost"):
+								case ("enchcost"):
+								case ("thaucost"):
+								case ("bloodcost"):
 								case ("heal"):
 								case ("disease"):
 								case ("curse"):
-								case ("horror"):
+								case ("horrormark"):
 								case ("holyfire"):
-								case ("holypow"):
+								case ("holypower"):
 								case ("voidgate"):
 									site.parameters.put(KNOWN_SITE_ATTRS[x][1], attr.values.get(0)+"%");
 									break;
 								case ("lab"):
 									site.parameters.put(KNOWN_SITE_ATTRS[x][1], "lab");
 									break;
-								case ("unr"):
-									site.parameters.put(KNOWN_SITE_ATTRS[x][1], -Integer.parseInt(attr.values.get(0)));
+								case ("decunrest"):
+									site.parameters.put(KNOWN_SITE_ATTRS[x][1], Integer.parseInt(attr.values.get(0)));
+									break;
+								case ("F"):
+								case ("A"):
+								case ("W"):
+								case ("E"):
+								case ("S"):
+								case ("D"):
+								case ("N"):
+								case ("G"):
+								case ("B"):
+									for (int i = 0; i < attr.values.size(); i++) {
+										boolean claimed = claimPosition >= 0 && attr.positions.get(i) > claimPosition;
+										site.parameters.put(KNOWN_SITE_ATTRS[x][1] + (claimed ? "2" : ""), attr.values.get(i));
+									}
 									break;
 								default:
 									site.parameters.put(KNOWN_SITE_ATTRS[x][1], attr.values.get(0));
+									for (int i = 1; i < attr.values.size(); i++) {
+										site.parameters.put(KNOWN_SITE_ATTRS[x][1] + "_" + (i+1), attr.values.get(i));
+									}
 								}
 
 							}
@@ -315,6 +347,27 @@ public class SiteStatIndexer extends AbstractStatIndexer {
 					AttributeValue attributeValue = attributes.get(attributes.indexOf(new AttributeValue("6700")));
 					for (String vals : attributeValue.values) {
 						scalesValue[index++] = scales[Integer.parseInt(vals)] + "(max 2)";
+					}
+				}
+
+				if (attributes.contains(new AttributeValue("6900"))) {
+					AttributeValue attributeValue = attributes.get(attributes.indexOf(new AttributeValue("6900")));
+					for (String vals : attributeValue.values) {
+						scalesValue[index++] = scales[Integer.parseInt(vals)] + "(max 3)";
+					}
+				}
+
+				if (attributes.contains(new AttributeValue("6C00"))) {
+					AttributeValue attributeValue = attributes.get(attributes.indexOf(new AttributeValue("6C00")));
+					for (String vals : attributeValue.values) {
+						scalesValue[index++] = opposite[Integer.parseInt(vals)] + "(max 5)";
+					}
+				}
+
+				if (attributes.contains(new AttributeValue("7000"))) {
+					AttributeValue attributeValue = attributes.get(attributes.indexOf(new AttributeValue("7000")));
+					for (String vals : attributeValue.values) {
+						scalesValue[index++] = opposite[Integer.parseInt(vals)] + "(max 7)";
 					}
 				}
 				site.parameters.put("scale1", scalesValue[0]);
@@ -423,7 +476,9 @@ public class SiteStatIndexer extends AbstractStatIndexer {
 					site.parameters.put("n_sum4", summon.sum4count);
 				}
 
-				siteList.add(site);
+				if (rarity != 6) {
+					siteList.add(site);
+				}
 
 				stream = new FileInputStream(EXE_NAME);		
 				startIndex = startIndex + Starts.SITE_SIZE;
