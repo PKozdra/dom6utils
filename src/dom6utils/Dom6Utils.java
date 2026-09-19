@@ -33,7 +33,9 @@ public class Dom6Utils {
 		SpellStatIndexer.run();
 		System.out.println("Beginning nation stats"); 
 		NationStatIndexer.run();
-		
+		System.out.println("Beginning fort stats");
+		FortStatIndexer.run();
+
 		// Descriptions
 		System.out.println("Beginning item/monster descr"); 
 		ItemMonsterDescDumper.run();
@@ -49,6 +51,8 @@ public class Dom6Utils {
 		ItemSpriteIndexer.run();
 		System.out.println("Beginning monster sprites"); 
 		MonsterSpriteIndexer.run();
+		System.out.println("Beginning fort sprites");
+		FortSpriteIndexer.run();
 		
 		// Names
 //		System.out.println("Beginning names"); 
