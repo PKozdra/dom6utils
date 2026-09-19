@@ -441,7 +441,7 @@ public class EventStatIndexer extends AbstractStatIndexer {
 
 	        List<Event> events = new ArrayList<Event>();
 
-			stream = new FileInputStream("Dominions6.exe");			
+			stream = new FileInputStream(EXE_NAME);			
 			stream.skip(Starts.EVENT);
 			long startIndex = Starts.EVENT;
 				
@@ -492,7 +492,7 @@ public class EventStatIndexer extends AbstractStatIndexer {
 				
 				events.add(event);
 
-				stream = new FileInputStream("Dominions6.exe");		
+				stream = new FileInputStream(EXE_NAME);		
 				startIndex = startIndex + Starts.EVENT_SIZE;
 				stream.skip(startIndex);
 				isr = new InputStreamReader(stream, "ISO-8859-1");

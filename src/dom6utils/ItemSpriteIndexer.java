@@ -97,7 +97,7 @@ public class ItemSpriteIndexer {
 			}
 			
 			Map<String, List<String>> map = new HashMap<String, List<String>>();
-			stream = new FileInputStream("Dominions6.exe");
+			stream = new FileInputStream(AbstractStatIndexer.EXE_NAME);
 
 			byte[] b = new byte[32];
 			byte[] c = new byte[2];

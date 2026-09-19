@@ -32,7 +32,7 @@ public class SpellDescDumper {
 	public static void run() {		
 		FileInputStream stream = null;
 		try {
-			stream = new FileInputStream("Dominions6.exe");
+			stream = new FileInputStream(AbstractStatIndexer.EXE_NAME);
 			stream.skip(Starts.SPELL_DESC_INDEX);
 
 			List<Long> indexes = new ArrayList<Long>();
@@ -66,7 +66,7 @@ public class SpellDescDumper {
 			
 			for (Long offset : indexes) {
 				StringBuffer buffer = new StringBuffer();
-				stream = new FileInputStream("Dominions6.exe");
+				stream = new FileInputStream(AbstractStatIndexer.EXE_NAME);
 				stream.skip(offset-Starts.DESC_OFFSET);
 				while (stream.read(b) != -1) {
 					if (b[0] != 0) {
