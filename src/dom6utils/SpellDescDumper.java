@@ -70,7 +70,7 @@ public class SpellDescDumper {
 				stream.skip(offset-Starts.DESC_OFFSET);
 				while (stream.read(b) != -1) {
 					if (b[0] != 0) {
-						buffer.append(new String(new byte[] {b[0]}));
+						buffer.append(new String(new byte[] {b[0]}, java.nio.charset.StandardCharsets.ISO_8859_1));
 					} else {
 						break;
 					}
@@ -93,7 +93,7 @@ public class SpellDescDumper {
 					for (String name : names) {
 						Path path = Paths.get("spells", name.replaceAll("[^a-zA-Z0-9\\-]", "") + ".txt");
 						OutputStream os = Files.newOutputStream(path);
-						os.write(desc.getBytes());
+						os.write(desc.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1));
 						os.close();
 					}
 					names.clear();

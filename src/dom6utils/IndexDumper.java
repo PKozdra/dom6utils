@@ -85,7 +85,7 @@ public class IndexDumper {
 				stream.skip(offset-Starts.DESC_OFFSET);
 				while (stream.read(b) != -1) {
 					if (b[0] != 0) {
-						buffer.append(new String(new byte[] {b[0]}));
+						buffer.append(new String(new byte[] {b[0]}, java.nio.charset.StandardCharsets.ISO_8859_1));
 					} else {
 						break;
 					}

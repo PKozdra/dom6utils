@@ -16,10 +16,12 @@ package dom6utils;
 */
 import java.io.BufferedWriter;
 import java.io.FileOutputStream;
-import java.io.FileWriter;
+import java.io.OutputStreamWriter;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Paths;
+import java.util.Locale;
 
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DataFormatter;
@@ -64,7 +66,9 @@ public class CSVWriter {
 	
 	public static BufferedWriter getBFW (String basename, SSType ssType) throws IOException {
 		if (basename != null && !basename.isEmpty()) {
-			return new BufferedWriter(new FileWriter(CSVWriter.getFilePathWithExtension(basename, ssType)));
+			return new BufferedWriter(new OutputStreamWriter(
+					new FileOutputStream(CSVWriter.getFilePathWithExtension(basename, ssType)),
+					StandardCharsets.ISO_8859_1));
 		}
 		return null;
 	}
@@ -81,7 +85,7 @@ public class CSVWriter {
 				columnsInWidestRow = Math.max(columnsInWidestRow, curRow.getLastCellNum());
 			}
 			
-			DataFormatter df = new DataFormatter(true);
+			DataFormatter df = new DataFormatter(Locale.US, true);
 			for (Row curRow : sheet) {
 				if (curRow != null) {
 					boolean firstColumn = true;
@@ -97,7 +101,7 @@ public class CSVWriter {
 						}
 						
 						if (curCell != null) {
-							writer.write(df.formatCellValue(curCell));
+							writer.write(utf8Safe(df.formatCellValue(curCell)).replaceAll("\\r\\n|\\r|\\n", "\\\\n"));
 						}
 					}
 				}
@@ -107,6 +111,19 @@ public class CSVWriter {
 		}
 	}
 	
+	private static String utf8Safe(String s) {
+		byte[] raw = s.getBytes(StandardCharsets.ISO_8859_1);
+		try {
+			StandardCharsets.UTF_8.newDecoder()
+				.onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+				.onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
+				.decode(java.nio.ByteBuffer.wrap(raw));
+			return s;
+		} catch (java.nio.charset.CharacterCodingException e) {
+			return new String(s.getBytes(StandardCharsets.UTF_8), StandardCharsets.ISO_8859_1);
+		}
+	}
+
 	private static char getDelimeterChar(Delimiter delim) {
 		switch (delim) {
 		case COMMA:
