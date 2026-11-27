@@ -31,7 +31,7 @@ import dom6utils.CSVWriter.Delimiter;
 import dom6utils.CSVWriter.SSType;
 
 public class FortStatIndexer extends AbstractStatIndexer {
-	public static final long FORT = 0x03091420L;
+	public static final long FORT = 0x03147340L;
 	public static final long FORT_SIZE = 40l;
 	public static final int FORT_MAX = 50;
 
